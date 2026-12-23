@@ -7,7 +7,7 @@ from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.platypus import Image as PdfImage, Paragraph, SimpleDocTemplate, Spacer
 from xml.sax.saxutils import escape
 
-from model import predict_disease
+from xray_engine import predict_disease
 
 NOTE = ("Research and screening support only, not a diagnosis. "
         "A qualified radiologist must review every image.")
@@ -87,4 +87,4 @@ def report(s=Depends(session)):
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=7860)
+    uvicorn.run(app, host="0.0.0.0", port=int(os.getenv("PORT", "7860")))
