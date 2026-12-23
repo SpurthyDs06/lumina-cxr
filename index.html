@@ -1,0 +1,73 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lumina CXR</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;font:17px/1.5 -apple-system,BlinkMacSystemFont,Inter,sans-serif;color:#1d1d1f;
+ background:radial-gradient(at 10% 0,#d9ecff,transparent 50%),radial-gradient(at 90% 30%,#ffeada,transparent 45%),#f5f5f7 fixed}
+main,nav{max-width:1040px;margin:auto;padding:16px}
+h1{font-size:clamp(2.2rem,6vw,4rem);line-height:1.08;letter-spacing:-.03em}
+.glass{background:linear-gradient(135deg,#ffffffb8,#ffffff55);backdrop-filter:blur(20px) saturate(170%);-webkit-backdrop-filter:blur(20px) saturate(170%);
+ border:1px solid #fff;border-radius:28px;box-shadow:inset 0 1px #fff,0 18px 40px #243b6618;padding:24px}
+nav{display:flex;gap:8px;align-items:center;border-radius:99px;padding:10px 16px;position:sticky;top:8px;z-index:2}nav b{margin-right:auto}
+button,.btn{font:inherit;border:0;border-radius:99px;padding:10px 20px;background:#ffffffb0;color:inherit;cursor:pointer;text-decoration:none;display:inline-block;transition:.3s}
+button:hover,.btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px #0071e33a}.blue{background:#0071e3;color:#fff}button:disabled{opacity:.5}
+input{font:inherit;width:100%;margin:6px 0;padding:12px 16px;border-radius:14px;border:1px solid #0001;background:#fffc}
+section{animation:in .6s both}@keyframes in{from{opacity:0;transform:translateY(20px)}}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:24px;align-items:center}
+#login{max-width:400px;margin:10vh auto;text-align:center}
+.lungs{width:100%;max-height:440px}.breathe{transform-origin:200px 120px;animation:br 5s ease-in-out infinite}@keyframes br{50%{transform:scale(1.07,1.045)}}
+#drop{display:block;text-align:center;border:2px dashed #0071e355;border-radius:20px;padding:20px;cursor:pointer}
+.shot{position:relative;overflow:hidden;border-radius:18px}.shot img{display:block;width:100%}
+.scan:after{content:"";position:absolute;left:0;right:0;height:3px;background:#8fd0ff;box-shadow:0 0 18px 8px #4aa8ff88;animation:beam 1.8s ease-in-out infinite alternate}
+@keyframes beam{from{top:0}to{top:99%}}
+progress{width:100%;accent-color:#0071e3}iframe{width:100%;height:320px;border:0}.err{color:#c4001a}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<main>
+<section id="login" class="glass" hidden><h2>Lumina CXR</h2><form id="form">
+<input name="username" placeholder="Username" aria-label="Username" required autocomplete="username">
+<input name="password" id="pw" type="password" placeholder="Password" aria-label="Password" required autocomplete="current-password">
+<label><input type="checkbox" style="width:auto" onchange="pw.type=this.checked?'text':'password'"> Show password</label><p class="err" id="lerr" role="alert"></p>
+<button class="blue" id="go">Sign in</button></form></section>
+<nav class="glass" id="nav" hidden><b>Lumina CXR</b><a class="btn" href="#home">Home</a><a class="btn" href="#scan">Scan</a><span id="who"></span><button id="out">Sign out</button></nav>
+<section id="home" hidden><div class="two"><div><h1>A closer look at what’s within.</h1><p>Intelligent chest X-ray analysis, designed to support better medical insights.</p>
+<a class="btn blue" href="#scan">Start X-ray scan</a> <button onclick="learn.scrollIntoView({behavior:'smooth'})">Learn more</button></div>
+<svg class="lungs" viewBox="0 0 400 420" role="img" aria-label="Breathing lungs illustration">
+<defs><radialGradient id="g" cx=".4" cy=".3" r=".8"><stop stop-color="#ffe3dc"/><stop offset=".55" stop-color="#e79c9b"/><stop offset="1" stop-color="#8d5870"/></radialGradient></defs>
+<g class="breathe"><path fill="url(#g)" d="M180 120C130 80 75 160 62 260S60 372 105 358s80-20 80-55zM220 120c50-40 105 40 118 140s2 112-43 98-60-15-68-40c25-22 20-52-12-60z"/>
+<path fill="none" stroke="#fff" stroke-width="3" opacity=".65" d="M200 40v130l-45 55-35 10m35-10-5 55m50-110 45 55 40 8m-40-8v55"/>
+<path fill="none" stroke="#6b86a8" stroke-width="7" opacity=".22" stroke-linecap="round" d="M195 130Q90 115 58 200M195 180Q90 165 45 260M195 230Q95 220 45 320M205 130q105-15 137 70M205 180q105-15 150 80M205 230q100-10 150 90"/></g></svg></div>
+<div class="glass" id="learn"><h3>Before you scan</h3><p id="note"></p><div id="info"></div></div><h3>Recent scans this session</h3><div id="hist"></div></section>
+<section id="scan" hidden><h2>Scan an X-ray</h2><div class="two"><div class="glass"><label id="drop" tabindex="0">Drop a PNG or JPG here, or browse<input type="file" id="file" accept="image/png,image/jpeg" hidden></label>
+<div class="shot" id="shot" hidden><img id="prev" alt="Selected X-ray"></div></div>
+<div class="glass"><p id="status" role="status">Choose an image to begin.</p><button class="blue" id="run" disabled>Analyze image</button> <button id="rm">Remove</button></div></div></section>
+<section id="results" hidden><h2>Results</h2><p id="when"></p><div class="two"><div class="glass"><div class="shot"><img id="rimg" alt="Analyzed X-ray"></div></div><div class="glass" id="probs"></div></div>
+<iframe id="ins" sandbox title="Medical insights"></iframe><p id="rnote"></p>
+<a class="btn blue" href="/api/report" download>Download PDF report</a> <button id="again">Analyze another image</button> <a class="btn" href="#home">Return home</a></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);let me,file,url,result;
+async function api(path,opt){const r=await fetch('/api/'+path,opt),d=await r.json().catch(()=>({}));
+ if(!r.ok){if(r.status==401&&path!='login'){me=null;show()}throw Error(d.detail||'Something went wrong. Try again.')}return d}
+const el=(t,text)=>Object.assign(document.createElement(t),{textContent:text});
+async function show(){let v=location.hash.slice(1)||'home';if(!['home','scan','results'].includes(v))v='home';
+ if(me&&v=='results'&&!result)v='scan';if(!me)v='login';
+ for(const s of document.querySelectorAll('section'))s.hidden=s.id!=v;$('nav').hidden=!me}
+async function load(){try{me=await api('me');$('who').textContent=me.user;$('note').textContent=$('rnote').textContent=me.note;$('info').innerHTML=me.info;
+ $('hist').replaceChildren(...me.history.map(h=>el('p',`${h.when}: ${h.top} ${(h.p*100).toFixed(1)}%`)));if(!me.history.length)$('hist').textContent='No scans yet.'}catch{me=null}show()}
+$('form').onsubmit=async e=>{e.preventDefault();$('go').disabled=true;$('go').textContent='Signing in…';$('lerr').textContent='';
+ try{await api('login',{method:'POST',body:new FormData(e.target)});e.target.reset();location.hash='home';await load()}catch(x){$('lerr').textContent=x.message}
+ $('go').disabled=false;$('go').textContent='Sign in'};
+$('out').onclick=async()=>{await api('logout',{method:'POST'});location.href='/'};
+function pick(f){if(f&&!['image/png','image/jpeg'].includes(f.type)){$('status').textContent='Choose a PNG or JPG image.';return}
+ file=f;url=f?URL.createObjectURL(f):'';$('prev').src=url;$('shot').hidden=!f;$('run').disabled=!f;$('file').value='';
+ $('status').textContent=f?f.name+' is ready. Drop or browse to replace it.':'Choose an image to begin.';$('drop').firstChild.textContent=f?'Replace image':'Drop a PNG or JPG here, or browse'}
+$('file').onchange=e=>pick(e.target.files[0]);$('rm').onclick=()=>pick();$('again').onclick=()=>{pick();location.hash='scan'};
+$('drop').onkeydown=e=>{if(e.key=='Enter')$('file').click()};
+$('drop').ondragover=e=>e.preventDefault();$('drop').ondrop=e=>{e.preventDefault();pick(e.dataTransfer.files[0])};
+$('run').onclick=async()=>{const body=new FormData();body.append('file',file);$('run').disabled=$('rm').disabled=$('file').disabled=true;$('shot').classList.add('scan');$('status').textContent='Analyzing…';
+ try{result=await api('analyze',{method:'POST',body});$('rimg').src=url;$('when').textContent=result.when;
+  $('probs').replaceChildren(...Object.entries(result.probs).sort((a,b)=>b[1]-a[1]).flatMap(([n,p])=>[el('b',`${n}: ${(p*100).toFixed(1)}%`),Object.assign(el('progress'),{value:p,max:1})]));
+  $('ins').srcdoc='<body style="font-family:sans-serif">'+result.insights;$('ins').hidden=!result.insights;await load();location.hash='results';$('status').textContent='Analysis complete.'}
+ catch(x){$('status').textContent=x.message}$('shot').classList.remove('scan');$('run').disabled=$('rm').disabled=$('file').disabled=false};
+onhashchange=show;load();
+</script>

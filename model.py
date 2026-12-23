@@ -3,7 +3,6 @@ import cv2
 import numpy as np
 from PIL import Image
 import tensorflow as tf
-import gradio as gradio
 
 # Path to your uploaded cloud weights file
 MODEL_PATH = "lumina_cxr_precision.h5"
@@ -42,20 +41,3 @@ def predict_disease(input_image):
     results = {CLASSES[i]: float(predictions[i]) for i in range(len(CLASSES))}
     return results
 
-desc = """
-### Production Pulmonary Diagnostic Screening Support Tool
-*Utilizing a Transfer-Learned MobileNetV2 deep neural backbone trained directly on the NIH Chest X-ray dataset.*
-"""
-
-interface = gradio.Interface(
-    fn=predict_disease,
-    inputs=gradio.Image(type="pil", label="Upload Chest X-Ray (DICOM/PNG/JPG)"),
-    outputs=gradio.Label(num_top_classes=2, label="Diagnostic Probability Breakdown"),
-    title="Lumina CXR — Deep Learning Pulmonary Classification",
-    description=desc,
-    theme="soft",
-    flagging_mode="never"
-)
-
-if __name__ == "__main__":
-    interface.launch(share=True)
