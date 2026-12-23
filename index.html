@@ -1243,7 +1243,7 @@
     bottom: 12px;
     padding: 5px 11px;
     border-radius: var(--r-pill);
-    background: rgba(255, 255, 255, 0.86);
+    background: var(--glass-strong);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     color: var(--ink);
@@ -1255,19 +1255,19 @@
   .finding-hero {
     padding: 20px 22px;
     border-radius: var(--r-md);
-    background: linear-gradient(145deg, rgba(240, 247, 255, 0.92), rgba(255, 255, 255, 0.92));
+    background: var(--accent-tint);
     border: 1px solid var(--accent-line);
     margin-bottom: 22px;
   }
 
   .finding-hero.is-normal {
-    background: linear-gradient(145deg, rgba(238, 251, 242, 0.9), rgba(255, 255, 255, 0.94));
-    border-color: rgba(48, 177, 83, 0.2);
+    background: var(--green-tint);
+    border-color: var(--green-line);
   }
 
   .finding-hero.is-pneumonia {
-    background: linear-gradient(145deg, rgba(255, 247, 236, 0.94), rgba(255, 255, 255, 0.94));
-    border-color: rgba(255, 149, 0, 0.22);
+    background: var(--orange-tint);
+    border-color: var(--orange-line);
   }
 
   .finding-kicker {
@@ -1377,6 +1377,45 @@
     justify-content: space-between;
     gap: 10px;
     margin-bottom: 18px;
+  }
+
+  .guide-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .guide-tab {
+    min-height: 36px;
+    padding: 6px 14px;
+    font-size: 0.84rem;
+    font-weight: 500;
+    border-radius: var(--r-pill);
+    background: var(--fill);
+    color: var(--ink-2);
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .guide-tab:hover {
+    background: var(--fill-hover);
+    color: var(--ink);
+    transform: none;
+  }
+
+  .guide-tab.active {
+    background: var(--accent-tint);
+    color: var(--accent);
+    border-color: var(--accent-line);
+    font-weight: 600;
+  }
+
+  .guide-tab .pct {
+    opacity: 0.78;
+    font-variant-numeric: tabular-nums;
+    margin-left: 4px;
   }
 
   .guide-cols {
@@ -1879,6 +1918,7 @@
           <h3 id="guide-title">Guidance &amp; Precautions</h3>
           <span class="pill-badge" id="guide-pill">Screening Support</span>
         </div>
+        <div class="guide-tabs" id="guide-tabs" role="tablist" aria-label="Guidance by finding"></div>
         <div class="guide-cols">
           <div class="guide-panel">
             <h4 id="guide-left-title">What to do next</h4>
@@ -2025,32 +2065,11 @@ async function load() {
   show();
 }
 
+const URGENT_BREATHING = '<strong>Seek urgent medical care</strong> if you experience severe shortness of breath, difficulty breathing at rest, persistent chest pain or pressure, bluish lips or fingertips, confusion, or rapidly worsening fever.';
+
 const GUIDELINES = {
-  pneumonia: {
-    title: 'Recommended Actions & Precautions',
-    pill: 'Elevated Pneumonia Signal',
-    isNormal: false,
-    leftTitle: 'What to do next',
-    actions: [
-      'Consult a physician or pulmonologist promptly for a full clinical evaluation.',
-      'Have a qualified radiologist review this chest X-ray to confirm any findings.',
-      'Avoid self-medicating with leftover antibiotics or unprescribed treatments.',
-      'Track symptoms such as fever, cough, sputum, fatigue, or shortness of breath.',
-      'Download and share the PDF screening report with your healthcare provider.'
-    ],
-    rightTitle: 'Precautions to take',
-    precautions: [
-      'Get plenty of rest and drink fluids regularly to stay well hydrated.',
-      'Cover coughs and sneezes, wash hands frequently, and consider wearing a mask around others.',
-      'Limit close contact with older adults, infants, or immunocompromised household members.',
-      'Avoid smoking, vaping, secondhand smoke, and dusty or polluted air.',
-      'Monitor your breathing and oxygen saturation (if a pulse oximeter is available).'
-    ],
-    urgent: '<strong>Seek urgent medical care</strong> if you experience difficulty breathing, shortness of breath at rest, persistent chest pain or pressure, bluish lips or fingertips, confusion, or a high or worsening fever.'
-  },
   normal: {
-    title: 'General Care & Precautions',
-    pill: 'No Pneumonia Signal Detected',
+    pill: 'No Major Signal Detected',
     isNormal: true,
     leftTitle: 'Recommended next steps',
     actions: [
@@ -2066,13 +2085,342 @@ const GUIDELINES = {
       'Seek timely evaluation if any new breathing difficulties develop.'
     ],
     urgent: ''
+  },
+  pneumonia: {
+    pill: 'Pneumonia Signal',
+    isNormal: false,
+    leftTitle: 'What to do next',
+    actions: [
+      'Consult a physician or pulmonologist promptly for a clinical exam and confirmation.',
+      'Have a qualified radiologist review this chest X-ray alongside your symptoms.',
+      'Avoid self-medicating with leftover antibiotics or unprescribed treatments.',
+      'Track fever, cough, sputum, fatigue, and breathing changes; share the PDF report at your visit.'
+    ],
+    rightTitle: 'Precautions to take',
+    precautions: [
+      'Rest and drink plenty of fluids to stay well hydrated.',
+      'Cover coughs/sneezes, wash hands frequently, and consider wearing a mask around others.',
+      'Limit close contact with older adults, infants, or immunocompromised people.',
+      'Avoid smoking, vaping, secondhand smoke, and dusty environments.',
+      'Monitor breathing and oxygen saturation if you have a pulse oximeter.'
+    ],
+    urgent: URGENT_BREATHING
+  },
+  'pleural effusion': {
+    pill: 'Pleural Effusion Signal',
+    isNormal: false,
+    leftTitle: 'What to do next',
+    actions: [
+      'Arrange a prompt doctor or pulmonologist visit—fluid around the lungs needs medical evaluation to find the cause.',
+      'Ask your clinician whether further imaging (such as ultrasound or CT) or lab tests are needed.',
+      'Bring this PDF report and note any heart, kidney, liver, or recent infection history.'
+    ],
+    rightTitle: 'Precautions to take',
+    precautions: [
+      'Rest in an upright or propped-up position if lying flat makes breathing uncomfortable.',
+      'Avoid strenuous physical exertion until a clinician clears you.',
+      'Track daily breathing comfort, cough, chest tightness, and any leg swelling or weight gain.',
+      'Follow your doctor’s advice on salt and fluid intake if heart or kidney issues are involved.'
+    ],
+    urgent: URGENT_BREATHING
+  },
+  'lung opacity': {
+    pill: 'Lung Opacity Signal',
+    isNormal: false,
+    leftTitle: 'What to do next',
+    actions: [
+      'Book a medical review soon—an opacity is a general sign (often infection, fluid, inflammation, or collapsed air sacs) that needs a radiologist to interpret.',
+      'Share any symptoms such as cough, fever, shortness of breath, or recent illness with your doctor.',
+      'Ask if a follow-up X-ray, blood work, or CT scan is recommended to clarify the finding.'
+    ],
+    rightTitle: 'Precautions to take',
+    precautions: [
+      'Rest and stay hydrated while awaiting clinical evaluation.',
+      'Avoid smoke, vaping, fumes, and heavily polluted indoor or outdoor air.',
+      'Wear a mask around others and practice hand hygiene if you have respiratory symptoms.',
+      'Do not start antibiotics or steroids without a doctor’s prescription.'
+    ],
+    urgent: URGENT_BREATHING
+  },
+  consolidation: {
+    pill: 'Consolidation Signal',
+    isNormal: false,
+    leftTitle: 'What to do next',
+    actions: [
+      'See a clinician promptly—consolidation commonly reflects fluid or infection filling air spaces (such as pneumonia) and needs targeted treatment.',
+      'Have a radiologist formally confirm the X-ray and discuss whether lab or sputum tests are needed.',
+      'Monitor your temperature, cough, and energy levels closely and share the PDF report.'
+    ],
+    rightTitle: 'Precautions to take',
+    precautions: [
+      'Prioritize rest and adequate fluid intake.',
+      'Use good respiratory hygiene (masks, handwashing, covering coughs) around others.',
+      'Avoid smoking, vaping, and airway irritants.',
+      'Do not take leftover medications without medical guidance.'
+    ],
+    urgent: URGENT_BREATHING
+  },
+  infiltration: {
+    pill: 'Infiltration Signal',
+    isNormal: false,
+    leftTitle: 'What to do next',
+    actions: [
+      'Consult a healthcare provider for a proper clinical assessment and radiologist review.',
+      'Share your symptom timeline (cough, fever, fatigue, congestion) and any recent exposures.',
+      'Follow your doctor’s plan regarding repeat imaging or lab testing.'
+    ],
+    rightTitle: 'Precautions to take',
+    precautions: [
+      'Get adequate rest, fluids, and balanced nutrition.',
+      'Avoid smoking, secondhand smoke, and airborne irritants.',
+      'Practice handwashing and cough etiquette to protect household members.'
+    ],
+    urgent: URGENT_BREATHING
+  },
+  atelectasis: {
+    pill: 'Atelectasis Signal',
+    isNormal: false,
+    leftTitle: 'What to do next',
+    actions: [
+      'Have a physician review the finding—atelectasis means partial collapse of small lung air sacs and often resolves once the underlying cause is addressed.',
+      'Tell your doctor about any recent surgery, bed rest, chest injury, mucus buildup, or shallow breathing.',
+      'Follow any prescribed airway-clearance or breathing-exercise advice (such as an incentive spirometer).'
+    ],
+    rightTitle: 'Precautions to take',
+    precautions: [
+      'Avoid prolonged shallow breathing; practice gentle deep breaths if comfortable and approved by your doctor.',
+      'Stay gently mobile as advised and keep well hydrated to loosen mucus.',
+      'Avoid smoking and vaping, which worsen airway irritation and mucus buildup.'
+    ],
+    urgent: URGENT_BREATHING
+  },
+  pneumothorax: {
+    pill: 'Pneumothorax Signal — Urgent',
+    isNormal: false,
+    leftTitle: 'What to do immediately',
+    actions: [
+      'Seek prompt medical evaluation—a suspected collapsed lung requires urgent assessment by a clinician.',
+      'Go to emergency care immediately if you have sudden sharp chest pain or shortness of breath.',
+      'Share this screening report and mention any recent chest trauma, procedures, or prior lung collapse.'
+    ],
+    rightTitle: 'Precautions to take',
+    precautions: [
+      'Avoid air travel, scuba diving, and strenuous exertion until a doctor explicitly clears you.',
+      'Avoid heavy lifting, straining, or smoking/vaping.',
+      'Rest upright and arrange safe transport to medical care—do not drive yourself if feeling unwell.'
+    ],
+    urgent: '<strong>Urgent warning:</strong> A suspected pneumothorax can become serious quickly. <strong>Seek emergency care right away</strong> for sudden chest pain, rapid breathing, dizziness, or shortness of breath.'
+  },
+  edema: {
+    pill: 'Pulmonary Edema Signal',
+    isNormal: false,
+    leftTitle: 'What to do next',
+    actions: [
+      'Seek prompt medical evaluation—fluid in the lung tissue is often related to heart or fluid-balance conditions.',
+      'Bring a list of current medications and any heart, blood pressure, or kidney history to your doctor.',
+      'Download and share the PDF screening report with your care team.'
+    ],
+    rightTitle: 'Precautions to take',
+    precautions: [
+      'Sit upright or sleep with extra pillows if breathing feels harder when lying flat.',
+      'Avoid physical exertion until evaluated by a clinician.',
+      'Watch for leg or ankle swelling, rapid weight gain, or wheezing/coughing up frothy sputum.',
+      'Limit excess salt and follow your clinician’s fluid guidance.'
+    ],
+    urgent: '<strong>Seek emergency care</strong> for severe shortness of breath, gasping when lying flat, chest pain, pink/frothy cough, or confusion.'
+  },
+  cardiomegaly: {
+    pill: 'Cardiomegaly Signal',
+    isNormal: false,
+    leftTitle: 'What to do next',
+    actions: [
+      'Schedule a doctor or cardiology review—an enlarged heart silhouette can reflect blood pressure, valve, or heart-muscle conditions (or sometimes X-ray projection).',
+      'Ask your clinician whether an ECG, blood tests, or an echocardiogram is appropriate.',
+      'Keep a record of your blood pressure, heart rate, and any fatigue or swelling.'
+    ],
+    rightTitle: 'Precautions to take',
+    precautions: [
+      'Avoid heavy unapproved exertion until a clinician evaluates your heart.',
+      'Limit excess sodium and avoid tobacco and excessive alcohol.',
+      'Take any previously prescribed heart or blood pressure medications consistently as directed.'
+    ],
+    urgent: '<strong>Seek urgent medical care</strong> for chest pain or pressure, fainting, racing/irregular heartbeat with dizziness, or sudden shortness of breath.'
+  },
+  'enlarged cardiomediastinum': {
+    pill: 'Enlarged Cardiomediastinum',
+    isNormal: false,
+    leftTitle: 'What to do next',
+    actions: [
+      'Arrange a clinician and radiologist review—positioning or inspiration depth can exaggerate this appearance, so confirmation is important.',
+      'Ask if a repeat standard view X-ray, echocardiogram, or CT scan is warranted.'
+    ],
+    rightTitle: 'Precautions to take',
+    precautions: [
+      'Track symptoms like chest discomfort, shortness of breath, dizziness, or difficulty swallowing.',
+      'Avoid heavy exertion until cleared by your healthcare provider.'
+    ],
+    urgent: '<strong>Seek urgent care</strong> for sudden severe chest or back pain, fainting, or trouble breathing.'
+  },
+  emphysema: {
+    pill: 'Emphysema Signal',
+    isNormal: false,
+    leftTitle: 'What to do next',
+    actions: [
+      'Schedule a pulmonology or primary-care visit to discuss lung function testing (spirometry).',
+      'Have a radiologist review the image and discuss long-term breathing support options.',
+      'Review recommended vaccinations (flu, pneumococcal, etc.) with your doctor.'
+    ],
+    rightTitle: 'Precautions to take',
+    precautions: [
+      'Stop smoking and avoid vaping, secondhand smoke, chemical fumes, and heavy dust.',
+      'Avoid extreme cold air or poor air-quality days outdoors.',
+      'Follow prescribed inhaler plans consistently if diagnosed with COPD or emphysema.'
+    ],
+    urgent: URGENT_BREATHING
+  },
+  fibrosis: {
+    pill: 'Fibrosis Signal',
+    isNormal: false,
+    leftTitle: 'What to do next',
+    actions: [
+      'Book an appointment with a pulmonologist for formal review—suspected lung scarring is typically evaluated with high-resolution CT and lung function tests.',
+      'Note any long-term exposures (dust, mold, birds, workplace fumes, medications) to share with your doctor.'
+    ],
+    rightTitle: 'Precautions to take',
+    precautions: [
+      'Protect your lungs from smoke, vaping, dust, and strong chemical fumes.',
+      'Pace physical activity and avoid overexertion if breathless.',
+      'Stay up to date with doctor-recommended respiratory vaccinations.'
+    ],
+    urgent: URGENT_BREATHING
+  },
+  'pleural thickening': {
+    pill: 'Pleural Thickening Signal',
+    isNormal: false,
+    leftTitle: 'What to do next',
+    actions: [
+      'Have a physician and radiologist compare this scan against any past chest X-rays if available.',
+      'Share any history of prior chest infections, pleural effusion, chest trauma, or occupational dust/asbestos exposure.'
+    ],
+    rightTitle: 'Precautions to take',
+    precautions: [
+      'Avoid smoking, vaping, and ongoing dust or fume exposure.',
+      'Report any new chest pain, persistent cough, or progressive shortness of breath promptly.'
+    ],
+    urgent: URGENT_BREATHING
+  },
+  nodule: {
+    pill: 'Nodule Signal',
+    isNormal: false,
+    leftTitle: 'What to do next',
+    actions: [
+      'Schedule a doctor review—many lung nodules are benign, but a radiologist must assess size and appearance to decide whether follow-up imaging or a CT scan is needed.',
+      'Bring any prior chest X-rays or CT reports for comparison.'
+    ],
+    rightTitle: 'Precautions to take',
+    precautions: [
+      'Avoid smoking, vaping, and secondhand smoke.',
+      'Keep track of any persistent cough, unexplained weight loss, fever, or fatigue.',
+      'Attend scheduled follow-up imaging rather than skipping monitoring.'
+    ],
+    urgent: '<strong>Seek prompt care</strong> if you cough up blood, develop sudden chest pain, or experience worsening shortness of breath.'
+  },
+  mass: {
+    pill: 'Mass Signal',
+    isNormal: false,
+    leftTitle: 'What to do next',
+    actions: [
+      'Arrange a prompt appointment with a physician or pulmonologist for formal evaluation.',
+      'A radiologist review and follow-up imaging (such as a chest CT) are commonly needed to clarify a suspected mass.',
+      'Share any prior imaging, smoking/exposure history, and symptoms with your care team.'
+    ],
+    rightTitle: 'Precautions to take',
+    precautions: [
+      'Avoid tobacco smoke, vaping, and airborne irritants.',
+      'Note any ongoing cough, chest pain, hoarseness, fatigue, or unexplained weight loss.',
+      'Follow through promptly on specialist referrals and diagnostic testing.'
+    ],
+    urgent: '<strong>Seek urgent medical care</strong> for coughing up blood, severe chest pain, sudden shortness of breath, or weakness.'
+  },
+  'lung lesion': {
+    pill: 'Lung Lesion Signal',
+    isNormal: false,
+    leftTitle: 'What to do next',
+    actions: [
+      'Book a prompt clinical review with a doctor or pulmonologist for formal interpretation.',
+      'Ask whether a CT scan or comparison with prior chest imaging is recommended.',
+      'Download the PDF report and share any symptom changes or exposure history.'
+    ],
+    rightTitle: 'Precautions to take',
+    precautions: [
+      'Avoid smoking, vaping, and polluted or dusty environments.',
+      'Track persistent cough, fever, night sweats, weight loss, or breathing changes.'
+    ],
+    urgent: '<strong>Seek urgent medical care</strong> if you cough up blood, feel severe chest pain, or struggle to breathe.'
+  },
+  hernia: {
+    pill: 'Hernia Signal',
+    isNormal: false,
+    leftTitle: 'What to do next',
+    actions: [
+      'Review this finding with a doctor—a hiatal or diaphragmatic hernia seen on X-ray can often be confirmed with targeted imaging if needed.',
+      'Mention any heartburn, reflux, chest fullness after meals, or difficulty swallowing.'
+    ],
+    rightTitle: 'Precautions to take',
+    precautions: [
+      'Eat smaller, more frequent meals and avoid lying down right after eating.',
+      'Avoid heavy straining/lifting if it causes discomfort.',
+      'Limit foods that trigger reflux (spicy, fatty, acidic foods, or late-night snacks) if symptomatic.'
+    ],
+    urgent: '<strong>Seek urgent care</strong> for sudden severe chest or abdominal pain, persistent vomiting, or inability to keep fluids down.'
+  },
+  fracture: {
+    pill: 'Fracture Signal',
+    isNormal: false,
+    leftTitle: 'What to do next',
+    actions: [
+      'Have a clinician examine the chest wall and confirm the X-ray with a radiologist—rib or bone fractures need proper pain control and assessment for underlying lung injury.',
+      'Share any recent fall, impact, coughing fit, or localized tender area.'
+    ],
+    rightTitle: 'Precautions to take',
+    precautions: [
+      'Avoid heavy lifting, twisting, or contact activities until cleared by a doctor.',
+      'Avoid tightly binding the chest, which restricts deep breathing and raises infection risk.',
+      'Take gentle deep breaths as tolerated and follow prescribed pain management.'
+    ],
+    urgent: '<strong>Seek emergency care</strong> for sharp worsening chest pain, difficulty breathing, dizziness, or coughing up blood.'
+  },
+  fallback: {
+    pill: 'Elevated Finding Signal',
+    isNormal: false,
+    leftTitle: 'What to do next',
+    actions: [
+      'Have a qualified physician or radiologist review this chest X-ray alongside your symptoms and history.',
+      'Download and share the PDF screening report at your medical appointment.',
+      'Ask your clinician whether repeat imaging or additional tests are appropriate.'
+    ],
+    rightTitle: 'General precautions',
+    precautions: [
+      'Rest, stay hydrated, and avoid smoke, vaping, or heavy air pollution.',
+      'Monitor any cough, fever, chest discomfort, or changes in breathing.',
+      'Avoid starting prescription medications without medical advice.'
+    ],
+    urgent: URGENT_BREATHING
   }
 };
 
-function renderGuidelines(topName) {
-  const key = String(topName || '').toLowerCase().includes('pneumonia') ? 'pneumonia' : 'normal';
-  const g = GUIDELINES[key];
-  $('guide-title').textContent = g.title;
+function findGuideline(label) {
+  const key = String(label || '').toLowerCase().replace(/_/g, ' ').trim();
+  if (GUIDELINES[key]) return { title: label, data: GUIDELINES[key] };
+  for (const k of Object.keys(GUIDELINES)) {
+    if (k !== 'fallback' && key.includes(k)) return { title: label, data: GUIDELINES[k] };
+  }
+  return { title: label || 'Screening Finding', data: GUIDELINES.fallback };
+}
+
+function showGuideline(label) {
+  const { title, data: g } = findGuideline(label);
+  $('guide-title').textContent = g.isNormal ? 'General Care & Precautions' : `What to do for ${title}`;
   $('guide-pill').textContent = g.pill;
   $('guide-pill').className = 'pill-badge' + (g.isNormal ? ' normal' : '');
   $('guide-left-title').textContent = g.leftTitle;
@@ -2086,7 +2434,43 @@ function renderGuidelines(topName) {
     $('guide-urgent').hidden = true;
     $('guide-urgent').textContent = '';
   }
+  for (const btn of document.querySelectorAll('.guide-tab')) {
+    const active = btn.dataset.label === label;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-selected', String(active));
+  }
   $('guidelines').hidden = false;
+}
+
+function renderGuidelines(sortedEntries) {
+  const tabs = $('guide-tabs');
+  if (!sortedEntries || !sortedEntries.length) {
+    $('guidelines').hidden = true;
+    return;
+  }
+  const top = sortedEntries.slice(0, Math.min(3, sortedEntries.length));
+  if (top.length > 1) {
+    tabs.replaceChildren(...top.map(([label, prob], idx) => {
+      const b = el('button', {
+        type: 'button',
+        className: 'guide-tab' + (idx === 0 ? ' active' : ''),
+        role: 'tab'
+      });
+      b.dataset.label = label;
+      b.setAttribute('aria-selected', String(idx === 0));
+      b.append(
+        document.createTextNode(label),
+        el('span', { className: 'pct', textContent: `${(prob * 100).toFixed(1)}%` })
+      );
+      b.onclick = () => showGuideline(label);
+      return b;
+    }));
+    tabs.hidden = false;
+  } else {
+    tabs.replaceChildren();
+    tabs.hidden = true;
+  }
+  showGuideline(top[0][0]);
 }
 
 function setStatus(text, state = '') {
@@ -2203,7 +2587,7 @@ $('run').onclick = async () => {
       $('top-sub').textContent = isNorm
         ? 'No strong pneumonia pattern detected in this screening.'
         : 'Elevated signal detected — please arrange clinical review.';
-      renderGuidelines(topName);
+      renderGuidelines(sorted);
     }
 
     $('probs').replaceChildren(...sorted.map(([n, p]) => {
